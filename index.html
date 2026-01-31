@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>悪魔 - Official Portal</title>
+  <style>
+    /* Font Imports */
+    @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;900&family=Cinzel:wght@400;600;900&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+    /* CSS Variables */
+    :root {
+      --blood-red: #ff0000;
+      --dark-red: #4a0000;
+      --deep-crimson: #8b0000;
+      --shadow-black: #0a0a0a;
+      --text-primary: #ffffff;
+      --text-secondary: #cccccc;
+      --accent-gold: #ffd700;
+    }
+
+    /* Global Styles */
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: var(--text-primary);
+      font-family: 'Noto Sans JP', 'Shippori Mincho', serif;
+      overflow: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* 背景パララックス用レイヤー */
+    .bg-parallax {
+      position: fixed;
+      top: -5%;
+      left: -5%;
+      width: 110%;
+      height: 110%;
+      background:
+        radial-gradient(ellipse at center, rgba(139, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.9) 70%, #000 100%),
+        url('704_20231203205633.jpg');
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+      transition: transform 0.1s ease-out; /* 滑らかな動き */
+    }
+
+    /* 浮遊パーティクル */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      background: var(--blood-red);
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatUp 4s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(100vh) scale(0); }
+      50% { opacity: 0.8; }
+      100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+    }
+
+    /* Loading Screen */
+    .loading-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #000;
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999;
+      animation: fadeOut 1s ease-out 2s forwards;
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    /* Main Layout */
+    .main-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 20px 0;
+      gap: 40px;
+      border-bottom: 1px solid var(--blood-red);
+    }
+
+    header a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 3px;
+      transition: 0.4s;
+    }
+
+    header a:hover, header a.active {
+      color: var(--text-primary);
+      text-shadow: 0 0 10px var(--blood-red);
+    }
+
+    /* Hero Section */
+    .hero-title-area {
+      text-align: center;
+      position: relative;
+      animation: fadeInUp 1.5s ease-out;
+    }
+
+    .hero-title-area::before {
+      content: 'AKUMA';
+      position: absolute;
+      top: -80px; left: 50%; transform: translateX(-50%);
+      font-size: 4rem; font-family: 'Cinzel', serif;
+      background: linear-gradient(var(--blood-red), var(--accent-gold));
+      -webkit-background-clip: text; color: transparent;
+      letter-spacing: 8px;
+    }
+
+    /* 【追加】格言 */
+    .motto {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      margin-bottom: 30px;
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 15px var(--blood-red);
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, var(--deep-crimson), var(--blood-red));
+      border: 2px solid var(--blood-red);
+      color: #fff;
+      padding: 12px 50px;
+      font-family: 'Cinzel', serif;
+      cursor: pointer;
+      clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+      transition: 0.4s;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px var(--blood-red);
+    }
+
+    /* Bottom UI */
+    .bottom-ui {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 30px;
+    }
+
+    .energy-frame {
+      display: grid;
+      grid-template-columns: repeat(4, 180px);
+      gap: 20px;
+      padding: 15px;
+      border: 2px solid var(--blood-red);
+      background: rgba(0,0,0,0.5);
+      box-shadow: inset 0 0 20px var(--dark-red);
+    }
+
+    .banner-item {
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      border: 1px solid rgba(255,0,0,0.3);
+    }
+
+    .banner-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.6);
+      transition: 0.5s;
+    }
+
+    .banner-item:hover img {
+      filter: brightness(1);
+      transform: scale(1.1);
+    }
+
+    .sns-footer {
+      margin-top: 15px;
+      display: flex; gap: 20px;
+      color: var(--blood-red);
+      font-family: 'Cinzel', serif;
+    }
+
+    /* サウンド・テーマボタン */
+    .mute-btn, .theme-toggle {
+      position: fixed;
+      z-index: 100;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid var(--blood-red);
+      color: #fff;
+      cursor: pointer;
+      padding: 10px;
+    }
+    .mute-btn { bottom: 20px; left: 20px; }
+    .theme-toggle { top: 20px; right: 20px; border-radius: 50%; width: 45px; height: 45px; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: none; justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      border: 2px solid var(--blood-red);
+      padding: 40px; background: #000; max-width: 500px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="loading-screen">
+    <div class="loading-content">
+      <h2>ENTERING THE REALM</h2>
+    </div>
+  </div>
+
+  <div class="bg-parallax" id="bgParallax"></div>
+  <div class="particles" id="particles"></div>
+
+  <audio id="bgm" loop>
+    <source src="tari-kecak-bali-97-279399.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="main-stage">
+    <header>
+      <a href="#" class="active">HOME</a>
+      <a href="#">ABOUT</a>
+      <a href="#">GALLERY</a>
+      <a href="#">DOWNLOADS</a>
+      <a href="#">CONTACT</a>
+    </header>
+
+    <div class="hero-title-area">
+      <div class="motto">生きる者は死ぬことによってのみ幸福を得られる</div>
+      <button class="play-btn" onclick="togglePlay()">PLAY NOW</button>
+    </div>
+
+    <div class="bottom-ui">
+      <div class="energy-frame">
+        <div class="banner-item"><img src="704_20231203205633.jpg"></div>
+        <div class="banner-item"><img src="704_20231203205633.jpg"></div>
+        <div class="banner-item"><img src="704_20231203205633.jpg"></div>
+        <div class="banner-item"><img src="704_20231203205633.jpg"></div>
+      </div>
+
+      <div class="sns-footer">
+        <span>FACEBOOK</span> <span>TWITTER</span> <span>INSTAGRAM</span>
+      </div>
+      <p style="font-size: 10px; color: var(--text-secondary); margin-top: 10px; opacity: 0.6;">
+        © AKUMA PROJECT ALL RIGHTS RESERVED.
+      </p>
+    </div>
+  </div>
+
+  <button class="mute-btn" id="muteBtn" onclick="toggleMute()">SOUND: OFF</button>
+  <button class="theme-toggle" onclick="alert('Darkness is eternal.')">🌙</button>
+
+  <div class="modal" id="modal" onclick="this.classList.remove('active')">
+    <div class="modal-content">
+      <h2 id="modalTitle">Welcome</h2>
+      <p id="modalBody">生きる者は死ぬことによってのみ幸福を得られる</p>
+      <p style="font-size: 12px; color: var(--blood-red); margin-top: 20px;">Close (Click anywhere)</p>
+    </div>
+  </div>
+
+  <script>
+    const audio = document.getElementById('bgm');
+    const muteBtn = document.getElementById('muteBtn');
+    const bgParallax = document.getElementById('bgParallax');
+    const particles = document.getElementById('particles');
+
+    // 背景パララックス（マウス移動に追従）
+    document.addEventListener('mousemove', (e) => {
+      const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+      const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+      bgParallax.style.transform = `translate(${moveX}px, ${moveY}px)`;
+    });
+
+    // パーティクル生成
+    function createParticle() {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = p.style.height = Math.random() * 3 + 2 + 'px';
+      particles.appendChild(p);
+      setTimeout(() => p.remove(), 4000);
+    }
+    setInterval(createParticle, 300);
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      muteBtn.innerText = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play();
+        muteBtn.innerText = "SOUND: ON";
+      }
+      document.getElementById('modal').classList.add('active');
+    }
+
+    // ブラウザの自動再生制限対策
+    document.body.addEventListener('click', () => {
+      if(audio.paused) audio.play();
+    }, { once: true });
+  </script>
+</body>
+
+</html>
